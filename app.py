@@ -3,6 +3,7 @@ from datetime import datetime
 from functools import wraps
 from time import time
 from flask import Flask, request, jsonify, render_template, send_file, Response
+from dotenv import load_dotenv
 from flask_cors import CORS
 from similarity import find_similar_tickets, recommend_articles
 import pandas as pd
@@ -12,6 +13,8 @@ import html
 
 from llm_classifier import classify_text
 from similarity import find_similar_tickets
+
+load_dotenv()
 
 app = Flask(__name__, template_folder='templates', static_folder='static')
 # or simply: app = Flask(__name__)
@@ -25,12 +28,12 @@ FEEDBACK_CSV = os.path.join(DATA_DIR, "feedback.csv")
 
 ALLOWED_EXTENSIONS = {'txt', 'csv', 'pdf'}
 
-# Admin credentials (override via environment)
-ADMIN_USER = os.environ.get("ADMIN_USER", "admin")
-ADMIN_PASS = os.environ.get("ADMIN_PASS", "changeme")
+# Admin credentials must be configured outside the source code.
+ADMIN_USER = os.environ.get("ADMIN_USER")
+ADMIN_PASS = os.environ.get("ADMIN_PASS")
 
 def _check_auth(username, password):
-    return username == ADMIN_USER and password == ADMIN_PASS
+    return bool(ADMIN_USER and ADMIN_PASS and username == ADMIN_USER and password == ADMIN_PASS)
 
 def _authenticate():
     return Response('Authentication required', 401, {'WWW-Authenticate': 'Basic realm="Login Required"'})
@@ -38,6 +41,8 @@ def _authenticate():
 def requires_auth(f):
     @wraps(f)
     def decorated(*args, **kwargs):
+        if not ADMIN_USER or not ADMIN_PASS:
+            return jsonify({'error': 'Admin authentication is not configured'}), 503
         auth = request.authorization
         if not auth or not _check_auth(auth.username, auth.password):
             return _authenticate()
