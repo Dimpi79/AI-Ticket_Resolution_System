@@ -1,153 +1,101 @@
-AI-Based Smart Support Ticket Resolution System
+# AI Ticket Resolution System
 
-An intelligent support ticket analysis and recommendation system that uses AI + LLMs to:
-Automatically analyze support tickets
-Predict ticket category, priority, and tags
-Recommend relevant knowledge base (KB) articles
-Detect content gaps
-Provide an analytics dashboard for tracking system performance
+An AI-assisted support-ticket analysis app with a Flask upload interface, ticket classification and recommendations, and a Streamlit analytics dashboard.
 
-This project includes a Flask backend, a Streamlit analytics dashboard, and a beautiful front-end interface for uploading tickets and viewing AI-powered insights.
+## Features
 
-🌐 Live Deployment
-Service :
-AI Ticket Analyzer - https://ai-ticket-resolution-system.onrender.com 
-Admin Panel - https://ai-ticket-resolution-system.onrender.com/admin 
+- Extracts text from PDF, TXT, and CSV ticket files
+- Predicts ticket category, priority, and tags, and suggests a resolution
+- Recommends knowledge-base articles and finds similar tickets
+- Collects feedback and tracks knowledge-base content gaps
+- Provides an analytics dashboard for feedback, gaps, and knowledge-base data
+- Protects admin pages, APIs, and downloads with HTTP Basic Authentication
 
-Demo Credentials
-Username - admin
-Password - changeme
+## Technology
 
-🚀 Features - 
-🧠 AI Ticket Analyzer
-Extracts key information from PDF/txt/CSV support tickets
-Predicts category, priority, and tags
-Suggests solution summary
-Recommends relevant KB articles
-Shows similar tickets using embeddings
+- **Backend:** Python, Flask, pandas
+- **Classification and similarity:** OpenAI API integration, scikit-learn
+- **Dashboard:** Streamlit, Plotly, Matplotlib, WordCloud
+- **File processing:** PyPDF2
 
-📊 Analytics Dashboard (Streamlit)
-Ticket trends over time
-Ticket distribution by category
-Priority breakdown (High/Medium/Low)
-Most frequent tags (Word Cloud)
-Knowledge Base articles count
-Content gaps visualized
-Downloadable CSVs of insights
+## Run locally
 
-🔐 Admin Panel
-View latest LLM logs
-Download CSV/JSONL files
-View feedback & gaps
-Manage data files (feedback, processed tickets, KB articles)
+Requirements: Python 3.10 or newer.
 
-🏗️ Project Structure
-AI_Ticker_Support/
-│
-├── app.py                     # Flask backend
-├── dashboard.py               # Streamlit dashboard
-├── static/                    # Front-end CSS, JS
-├── templates/                 # HTML pages
-│   ├── index.html             # Ticket upload UI
-│   ├── admin_logs.html        # Admin panel
-│
-├── data/
-│   ├── feedback.csv
-│   ├── knowledge_base.csv
-│   ├── content_gaps.csv
-│   ├── llm_logs.jsonl
-│   └── processed_tickets.csv
-│
-├── venv/                      # Virtual environment
-└── README.md
+```bash
+git clone https://github.com/Dimpi79/AI-Ticket_Resolution_System.git
+cd AI-Ticket_Resolution_System
+python -m venv .venv
+```
 
-🛠️ Tech Stack
-Backend
-Python
-Flask
-Pandas
-NumPy
-OpenAI LLM APIs
-tiktoken
-PyPDF2
+Activate the virtual environment:
 
-Frontend
-HTML/CSS
-Jinja2 Templates
-Tailwind-like custom UI styling
-Dashboard
-Streamlit
-Plotly
-Matplotlib
-WordCloud
+```bash
+# macOS/Linux
+source .venv/bin/activate
 
-⚙️ Installation & Setup (Full Guide)
-1️⃣ Clone the repo
-git clone <your-repo-url>
-cd AI_Ticker_Support-main
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+```
 
-2️⃣ Create & activate virtual environment
-python -m venv venv
+Install dependencies and configure local environment variables:
 
-Windows:
-venv\Scripts\activate
-
-Mac/Linux:
-source venv/bin/activate
-
-3️⃣ Install dependencies
+```bash
 pip install -r requirements.txt
+cp .env.example .env
+```
 
-4️⃣ Add your OpenAI API key
+On Windows PowerShell, use `Copy-Item .env.example .env` instead of `cp`. Edit `.env` and replace the example values with your own unique admin username and a strong password. Add an OpenAI API key if you use the hosted LLM features. Never commit `.env` or share its contents.
 
-Create .env file:
-OPENAI_API_KEY=your_key_here
+Start the Flask app:
 
-5️⃣ Run the Flask backend
+```bash
 python app.py
+```
 
-Backend will start on:
-http://localhost:5000
+Open <http://localhost:5000>. Start the analytics dashboard in a second terminal, with the same virtual environment active:
 
-6️⃣ Run the analytics dashboard
-Open a second terminal:
+```bash
 streamlit run dashboard.py
+```
 
-Dashboard opens at:
-http://localhost:8501
+The admin page is at <http://localhost:5000/admin>. It uses the `ADMIN_USER` and `ADMIN_PASS` values from your environment.
 
-🧪 Screenshots
-🔵 Dashboard — Analytics Overview
-![Screenshot_14-11-2025_222219_localhost](https://github.com/user-attachments/assets/71477b52-678d-4a32-8507-a54e422eca39)
+## Deployment and admin credentials
 
-🟢 AI Ticket Analyzer — Upload & Analysis UI
-![Screenshot_14-11-2025_222254_localhost](https://github.com/user-attachments/assets/5f4b65ee-6243-4c02-8e6f-3697ad3314d9)
+Admin credentials have **no source-code defaults**. Configure `ADMIN_USER` and `ADMIN_PASS` as environment variables in the deployment platform before using admin routes. If either is missing, admin routes return `503` rather than accepting a fallback credential.
 
-🟣 Admin Panel — Logs & Feedback
-![Screenshot_14-11-2025_222317_localhost](https://github.com/user-attachments/assets/fdaa80ed-8772-4726-81c5-febaebbec3b1)
+The repository previously contained a demo admin password. If it was used on a deployed instance, change the deployment's admin environment variables to new, unique values and redeploy immediately. Editing this repository or README alone does **not** rotate credentials on an already-running service. Do not publish production credentials in a README, source file, screenshot, or issue.
 
-🔌 API Endpoints Overview
-POST /analyze
-Analyze ticket content.
+## API overview
 
-POST /feedback
-Save finalized category/tags/priority.
+- `POST /analyze` — analyze an uploaded ticket
+- `POST /feedback` — save ticket feedback
+- `GET /admin/api/feedback` — retrieve feedback (authentication required)
+- `GET /admin/api/gaps` — retrieve content gaps (authentication required)
+- `GET /admin/api/knowledge_base` — retrieve knowledge-base articles (authentication required)
 
-GET /admin/api/feedback
-Fetch feedback data (dashboard use).
+## Repository layout
 
-GET /admin/api/gaps
-Fetch content gaps.
+```text
+app.py                 Flask app and routes
+dashboard.py           Streamlit analytics dashboard
+llm_classifier.py      Classification and recommendation helpers
+similarity.py          Similar-ticket and knowledge-base matching
+templates/             Flask HTML templates
+static/                Frontend JavaScript and CSS
+requirements.txt       Python dependencies
+Procfile               Gunicorn deployment command
+```
 
-GET /admin/api/knowledge_base
-Fetch KB articles.
+## Screenshots
 
-🚧 Future Improvements
-Real-time ticket classification API
-Multi-agent architecture (classifier, summarizer, KB-retriever)
-User authentication for dashboard
-Auto-detect and update KB articles
-SQL database instead of CSV
+![Analytics dashboard](https://github.com/user-attachments/assets/71477b52-678d-4a32-8507-a54e422eca39)
 
-📄 License
-This project is licensed under the MIT License.
+![Ticket analysis interface](https://github.com/user-attachments/assets/5f4b65ee-6243-4c02-8e6f-3697ad3314d9)
+
+![Admin panel](https://github.com/user-attachments/assets/fdaa80ed-8772-4726-81c5-febaebbec3b1)
+
+## License
+
+MIT. See [LICENSE](LICENSE).

@@ -6,11 +6,14 @@ from datetime import datetime, timedelta
 import requests
 import json
 import os
+from dotenv import load_dotenv
 from wordcloud import WordCloud
 import matplotlib.pyplot as plt
 
+load_dotenv()
+
 # Configuration
-FLASK_API_URL = "http://localhost:5000"  # Your Flask app URL
+FLASK_API_URL = os.environ.get("FLASK_API_URL", "http://localhost:5000")
 
 st.set_page_config(
     page_title="AI Ticket System Analytics",
@@ -21,7 +24,11 @@ st.set_page_config(
 class FlaskTicketAnalytics:
     def __init__(self, base_url):
         self.base_url = base_url
-        self.auth = ('admin', 'changeme')  # Use environment variables in production
+        admin_user = os.environ.get("ADMIN_USER")
+        admin_pass = os.environ.get("ADMIN_PASS")
+        if not admin_user or not admin_pass:
+            raise RuntimeError("Set ADMIN_USER and ADMIN_PASS before using the Flask API dashboard.")
+        self.auth = (admin_user, admin_pass)
     
     def get_feedback_data(self):
         """Fetch feedback data from Flask API"""

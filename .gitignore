@@ -26,6 +26,7 @@ coverage.xml
 # Virtual envs & IDE
 .env
 .env.*
+!.env.example
 .vscode/
 .idea/
 
